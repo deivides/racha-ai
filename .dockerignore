@@ -1,0 +1,9 @@
+.venv/
+.git/
+db.sqlite3
+.env
+staticfiles/
+__pycache__/
+*.pyc
+racha_research/
+parse_check.py

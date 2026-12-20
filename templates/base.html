@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Racha Aí{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Nota de segurança: o Tailwind Play CDN é gerador dinâmico sem hash SRI pinável
+       (doc oficial: "not intended for production"). Tradeoff aceito só para o MVP v1 —
+       migrar para build local (@tailwindcss/cli) após validação. Fonte: A-tecnico.md §5. -->
+  <script src="https://unpkg.com/htmx.org@2.0.9/dist/htmx.min.js" integrity="sha384-ESlCao+z/oasnu2Uc/5K1LQTI7YCF2KKO4xakCPQCFuiHhCh8Oa/R5NwHY6guZ3m" crossorigin="anonymous" defer></script>
+</head>
+<body class="flex min-h-screen flex-col bg-slate-100 text-slate-900">
+  <main class="w-full flex-1 px-4 py-6 {% block container %}mx-auto max-w-md{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="py-6 text-center text-sm text-slate-500">
+    Racha Aí — grátis · sem login · sem anúncios
+  </footer>
+  <script>
+    function copiar(texto, botao) {
+      var originalLabel = botao ? (botao.getAttribute('data-original') || botao.textContent) : '';
+
+      function feedback() {
+        if (!botao) { return; }
+        botao.setAttribute('data-original', originalLabel);
+        botao.textContent = 'Copiado!';
+        setTimeout(function () { botao.textContent = originalLabel; }, 2000);
+      }
+
+      function fallback() {
+        var area = document.createElement('textarea');
+        area.value = texto;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(area);
+        feedback();
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(feedback, fallback);
+      } else {
+        fallback();
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Racha Aí — divide a conta do grupo{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <header class="space-y-2 pt-4 text-center">
+    <h1 class="text-4xl font-bold tracking-tight text-emerald-600">Racha Aí</h1>
+    <p class="text-lg font-medium text-slate-800">Divide a conta do grupo. Cada um paga sua parte no PIX.</p>
+    <p class="text-sm text-slate-500">Grátis, sem cadastro, sem anúncios.</p>
+  </header>
+
+  {% if error %}
+  <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+    Preenche o nome do grupo e o teu nome.
+  </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'landing' %}" class="space-y-3 rounded-2xl bg-white p-5 shadow-sm">
+    {% csrf_token %}
+    <input type="text" name="group_name" placeholder="Nome do grupo (ex.: Casa Dublin)" aria-label="Nome do grupo" required
+           class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+    <input type="text" name="member_name" placeholder="Seu nome" aria-label="Seu nome" required
+           class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+    <input type="text" name="pix_key" placeholder="Sua chave PIX (opcional)" aria-label="Sua chave PIX (opcional)"
+           class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+    <button type="submit"
+            class="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 active:bg-emerald-800">
+      Criar grupo
+    </button>
+  </form>
+
+  <ul class="space-y-2 rounded-2xl bg-white p-5 text-sm text-slate-700 shadow-sm">
+    <li class="flex items-start gap-2">
+      <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>
+      <span>Lance as despesas — o app calcula quem deve pra quem</span>
+    </li>
+    <li class="flex items-start gap-2">
+      <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>
+      <span>Cada um recebe um QR PIX com o valor exato</span>
+    </li>
+    <li class="flex items-start gap-2">
+      <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" aria-hidden="true"></span>
+      <span>Manda o link no WhatsApp e pronto</span>
+    </li>
+  </ul>
+</div>
+{% endblock %}

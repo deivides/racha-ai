@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ group.name }} — Racha Aí{% endblock %}
+
+{% block container %}mx-auto max-w-2xl{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <header class="space-y-3">
+    <h1 class="text-2xl font-bold text-slate-900">{{ group.name }}</h1>
+
+    <div class="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+      <div class="flex items-center gap-2">
+        <input id="share-url" type="text" readonly value="{{ share_url }}" aria-label="Link do grupo"
+               class="min-w-0 flex-1 truncate rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+        <button type="button" onclick="copiar(document.getElementById('share-url').value, this)"
+                class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700 active:bg-emerald-800">
+          Copiar link
+        </button>
+      </div>
+      <a href="https://wa.me/?text={{ share_url|urlencode }}" target="_blank" rel="noopener"
+         class="block rounded-xl border border-emerald-600 px-3 py-2 text-center text-sm font-medium text-emerald-700 hover:bg-emerald-50">
+        Compartilhar no WhatsApp
+      </a>
+    </div>
+
+    <div class="rounded-2xl bg-white p-4 shadow-sm">
+      <label for="quem-sou" class="mb-1 block text-sm font-medium text-slate-700">Quem está vendo?</label>
+      <select id="quem-sou"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        {% for m in members %}
+        <option value="{{ m.id }}">{{ m.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </header>
+
+  <section class="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+    <h2 class="text-lg font-semibold text-slate-900">Membros</h2>
+    {% include 'partials/_members.html' %}
+    <form method="post" action="{% url 'member_add' group.token %}" class="flex flex-wrap items-center gap-2">
+      {% csrf_token %}
+      <input type="text" name="name" placeholder="Nome do novo membro" aria-label="Nome do novo membro" required
+             class="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm">
+      <input type="text" name="pix_key" placeholder="Chave PIX (opcional)" aria-label="Chave PIX (opcional)"
+             class="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm">
+      <button type="submit"
+              class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+        Adicionar
+      </button>
+    </form>
+  </section>
+
+  <section class="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+    <h2 class="text-lg font-semibold text-slate-900">Despesas</h2>
+    <form method="post" action="{% url 'expense_add' group.token %}" class="space-y-2">
+      {% csrf_token %}
+      <input type="text" name="description" placeholder="Descrição (ex.: mercado)" aria-label="Descrição da despesa" required
+             class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+      <div class="flex items-center gap-2">
+        <input type="text" name="amount" inputmode="decimal" placeholder="0,00" aria-label="Valor" required
+               class="w-24 shrink-0 rounded-xl border border-slate-300 px-3 py-2 text-sm">
+        <select name="paid_by" id="paid_by" aria-label="Quem pagou"
+                class="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+          {% for m in members %}
+          <option value="{{ m.id }}">{{ m.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit"
+                class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+          Lançar
+        </button>
+      </div>
+    </form>
+    {% include 'partials/_expenses.html' %}
+  </section>
+
+  <section class="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+    <h2 class="text-lg font-semibold text-slate-900">Saldos</h2>
+    {% include 'partials/_balances.html' %}
+  </section>
+</div>
+
+<script>
+  (function () {
+    var KEY = 'racha_me';
+    var viewerSelect = document.getElementById('quem-sou');
+    var paidBySelect = document.getElementById('paid_by');
+
+    function hasOption(select, value) {
+      if (!select) { return false; }
+      for (var i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === value) { return true; }
+      }
+      return false;
+    }
+
+    function applyViewer(me) {
+      if (paidBySelect && hasOption(paidBySelect, me)) { paidBySelect.value = me; }
+    }
+
+    var saved = localStorage.getItem(KEY);
+    if (saved !== null) {
+      if (hasOption(viewerSelect, saved)) {
+        viewerSelect.value = saved;
+        applyViewer(saved);
+      } else {
+        localStorage.removeItem(KEY);
+      }
+    }
+
+    if (viewerSelect) {
+      viewerSelect.addEventListener('change', function () {
+        var me = viewerSelect.value;
+        if (me) { localStorage.setItem(KEY, me); } else { localStorage.removeItem(KEY); }
+        applyViewer(me);
+      });
+    }
+  })();
+</script>
+{% endblock %}

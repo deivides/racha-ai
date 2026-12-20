@@ -1,0 +1,3 @@
+# so dev/QA: oraculo de payload PIX (ver ../_racha_research/A-tecnico.md)
+ruff
+copiaecola

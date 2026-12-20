@@ -1,0 +1,12 @@
+{% load moeda %}
+<div id="saldos" class="space-y-4" hx-get="{% url 'group_balances' group.token %}" hx-trigger="every 5s" hx-swap="outerHTML">
+  <div class="flex flex-wrap gap-2">
+    {% for b in balances_list %}
+    <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium
+      {% if b.cents > 0 %}bg-emerald-100 text-emerald-800{% elif b.cents < 0 %}bg-red-100 text-red-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+      {{ b.member.name }} {{ b.cents|moeda }}
+    </span>
+    {% endfor %}
+  </div>
+  {% include 'partials/_settlements.html' %}
+</div>

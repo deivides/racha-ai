@@ -1,0 +1,37 @@
+<ul class="divide-y divide-slate-100">
+  {% for m in members %}
+  <li data-member-id="{{ m.id }}" class="flex items-center justify-between gap-2 py-2.5">
+    <span data-member-name="{{ m.name }}" class="min-w-0 truncate text-sm font-medium text-slate-800">{{ m.name }}</span>
+    {% if m.pix_key %}
+    <span class="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">PIX ok</span>
+    {% else %}
+    <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">sem chave PIX</span>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+<script>
+  (function () {
+    var KEY = 'racha_me';
+
+    function marcar(me) {
+      me = (me === null || me === undefined) ? '' : String(me);
+      var rows = document.querySelectorAll('[data-member-id]');
+      for (var i = 0; i < rows.length; i++) {
+        var nameEl = rows[i].querySelector('[data-member-name]');
+        if (!nameEl) { continue; }
+        var name = nameEl.getAttribute('data-member-name');
+        nameEl.textContent = (me !== '' && rows[i].getAttribute('data-member-id') === me)
+          ? name + ' (você)'
+          : name;
+      }
+    }
+
+    marcar(localStorage.getItem(KEY));
+
+    var viewerSelect = document.getElementById('quem-sou');
+    if (viewerSelect) {
+      viewerSelect.addEventListener('change', function () { marcar(viewerSelect.value); });
+    }
+  })();
+</script>

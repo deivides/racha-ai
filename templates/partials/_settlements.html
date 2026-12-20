@@ -1,0 +1,33 @@
+{% load moeda %}
+<div class="space-y-2">
+  <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Como quitar</h3>
+  {% for s in settlements %}
+  <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2.5">
+    <p class="min-w-0 text-sm text-slate-700">
+      <span class="font-medium">{{ s.from_member.name }}</span> paga
+      <span class="font-semibold text-slate-900">{{ s.amount_cents|moeda }}</span> para
+      <span class="font-medium">{{ s.to_member.name }}</span>
+    </p>
+    <div class="flex shrink-0 items-center gap-2">
+      <a href="{% url 'pix_qr' group.token %}?to={{ s.to_member.id }}&from={{ s.from_member.id }}&amount={{ s.amount_cents }}"
+         class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700">
+        Pagar com PIX
+      </a>
+      <form method="post" action="{% url 'payment_add' group.token %}" class="inline">
+        {% csrf_token %}
+        <input type="hidden" name="from_member" value="{{ s.from_member.id }}">
+        <input type="hidden" name="to_member" value="{{ s.to_member.id }}">
+        <input type="hidden" name="amount_cents" value="{{ s.amount_cents }}">
+        <button type="submit"
+                class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">
+          Já paguei
+        </button>
+      </form>
+    </div>
+  </div>
+  {% empty %}
+  <p class="rounded-xl bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-800">
+    Tudo quitado — ninguém deve nada.
+  </p>
+  {% endfor %}
+</div>

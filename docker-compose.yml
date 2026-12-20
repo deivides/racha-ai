@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    ports:
+      - '8000:8000'
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-troque-esta-chave-em-producao}
+      DEBUG: ${DEBUG:-0}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      PIX_CITY: ${PIX_CITY:-SAO PAULO}
+      DB_PATH: /app/data/db.sqlite3
+    volumes:
+      - dbdata:/app/data
+
+volumes:
+  dbdata:
